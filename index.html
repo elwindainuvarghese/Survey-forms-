@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM ACCESS TERMINAL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #f00;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .glitch-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 0, 0, 0.03) 0px,
+                transparent 1px,
+                transparent 2px,
+                rgba(255, 0, 0, 0.03) 3px
+            );
+            animation: scanline 8s linear infinite;
+            z-index: 10;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100%); }
+        }
+
+        .binary-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .binary-column {
+            position: absolute;
+            top: -100%;
+            font-size: 14px;
+            color: #ff0033;
+            opacity: 0.6;
+            animation: fall linear infinite;
+            text-shadow: 0 0 5px #ff0033;
+        }
+
+        @keyframes fall {
+            to { top: 100%; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .terminal {
+            background: rgba(30, 0, 0, 0.92);
+            border: 2px solid #ff0033;
+            box-shadow: 0 0 20px #ff0033, inset 0 0 20px rgba(255, 0, 50, 0.15);
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            animation: flicker 3s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.94; }
+        }
+
+        /* Header + Button on same line */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 28px;
+            text-shadow: 0 0 10px #ff0033, 0 0 20px #ff0033;
+            letter-spacing: 2px;
+            color: #ff0033;
+            position: relative;
+            display: inline-block;
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        h1.glitch {
+            animation: glitch-simple 1s infinite;
+        }
+
+        @keyframes glitch-simple {
+            0%, 100% { text-shadow: 0 0 10px #ff0033, 0 0 20px #ff0033; transform: translateX(0); }
+            20%  { text-shadow: -2px 0 5px #ff5500, 2px 0 5px #ff00cc; transform: translateX(-2px); }
+            40%  { text-shadow: 2px 0 5px #ff00cc, -2px 0 5px #ff5500; transform: translateX(2px); }
+            60%  { text-shadow: -1px 0 8px #ff0033, 1px 0 8px #ff5500; transform: translateX(-1px); }
+            80%  { text-shadow: 1px 0 8px #ff00cc, -1px 0 8px #ff0033; transform: translateX(1px); }
+        }
+
+        .status-line {
+            color: #ff3333;
+            font-size: 12px;
+            margin: 5px 0;
+            opacity: 0.85;
+            text-align: center;
+            width: 100%;
+        }
+
+        .scanner-box {
+            border: 1px solid #ff0033;
+            padding: 20px;
+            margin: 20px 0;
+            background: rgba(40, 0, 0, 0.4);
+            box-shadow: inset 0 0 10px rgba(255, 0, 50, 0.25);
+        }
+
+        .scan-text {
+            font-size: 14px;
+            margin: 8px 0;
+            animation: blink 2s infinite;
+            color: #ff2222;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.6; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            border: 1px solid #ff0033;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, transparent, #ff0033, transparent);
+            animation: scan 2s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .initiate-btn {
+            background: transparent;
+            border: 2px solid #ff0033;
+            color: #ff0033;
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            padding: 15px 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px #ff0033;
+            flex: 0 0 auto;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .initiate-btn:hover {
+            background: #ff0033;
+            color: #000;
+            box-shadow: 0 0 20px #ff0033, inset 0 0 10px #000;
+            transform: scale(1.05);
+        }
+
+        .initiate-btn:active {
+            transform: scale(0.95);
+        }
+
+        .warning {
+            color: #ff5500;
+            animation: blink-warning 1s infinite;
+            margin: 10px 0;
+            text-shadow: 0 0 5px #ff5500;
+            text-align: center;
+            width: 100%;
+        }
+
+        @keyframes blink-warning {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.7; }
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 600px) {
+            .header-row {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            h1 {
+                font-size: 24px;
+                text-align: center;
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .initiate-btn {
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            h1 {
+                font-size: 20px;
+                letter-spacing: 1px;
+            }
+
+            .initiate-btn {
+                font-size: 18px;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="glitch-overlay"></div>
+    <div class="binary-rain" id="binaryRain"></div>
+    
+    <div class="container">
+        <div class="terminal">
+            <div class="header-row">
+                <h1 class="glitch">◢◤ SYSTEM ACCESS ◥◣</h1>
+
+            </div>
+
+            <div class="status-line">[ SECURITY PROTOCOL: ACTIVE ]</div>
+            <div class="status-line">[ CONNECTION: ENCRYPTED ]</div>
+            <div class="warning">⚠ AUTHORIZED PERSONNEL ONLY ⚠</div>
+
+            <div class="scanner-box">
+                <div class="scan-text">>> SCANNING NETWORK PORTS...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="scan-text">>> SYSTEM STATUS: <span id="status">READY</span></div>
+                                <button class="initiate-btn" onclick="initiateSequence()">
+                    ▶ INITIATE ◀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Binary rain effect (RED ONLY)
+        function createBinaryRain() {
+            const rain = document.getElementById('binaryRain');
+            const columns = Math.floor(window.innerWidth / 20);
+            
+            for (let i = 0; i < columns; i++) {
+                const column = document.createElement('div');
+                column.className = 'binary-column';
+                column.style.left = (i * 20) + 'px';
+                column.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                column.style.animationDelay = (Math.random() * 2) + 's';
+                
+                let binaryText = '';
+                for (let j = 0; j < 30; j++) {
+                    binaryText += Math.random() > 0.5 ? '1' : '0';
+                    if (j % 8 === 7) binaryText += '<br>';
+                }
+                column.innerHTML = binaryText;
+                rain.appendChild(column);
+            }
+        }
+
+        // Update status text
+        const statusMessages = [
+            'READY', 'SCANNING', 'PROCESSING', 'ANALYZING', 'DECODING'
+        ];
+        let statusIndex = 0;
+        function updateStatus() {
+            document.getElementById('status').textContent = statusMessages[statusIndex];
+            statusIndex = (statusIndex + 1) % statusMessages.length;
+        }
+
+        // Initiate button action
+        function initiateSequence() {
+            window.location.href = 'https://docs.google.com/forms/d/e/1FAIpQLSeWBfKMV84-O7f0tPwJu68tVV3K_KcNauJOQ3st9Ox6B1O5uQ/viewform?usp=dialog';
+        }
+
+        // Initialize
+        createBinaryRain();
+        setInterval(updateStatus, 1000);
+    </script>
+</body>
+</html>
